@@ -7,6 +7,7 @@ import {
   extensionForMimeType,
   formatDuration,
   formatFileSize,
+  isRecordingSupported,
   pickRecorderMimeType,
 } from "@/lib/audio";
 
@@ -49,6 +50,16 @@ export default function RecordControls({ disabled, onSelect }: RecordControlsPro
 
   const startRecording = useCallback(async () => {
     setMicError(null);
+
+    if (!isRecordingSupported()) {
+      setMicError(
+        !window.isSecureContext
+          ? "Recording needs a secure connection (https://). This works once deployed to Vercel, or when opened on this machine as http://localhost. Use Upload instead."
+          : "Recording isn't supported in this browser. Use Upload instead.",
+      );
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -81,8 +92,17 @@ export default function RecordControls({ disabled, onSelect }: RecordControlsPro
       setIsRecording(true);
       setSeconds(0);
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
-    } catch {
-      setMicError("Couldn't access the microphone. Check permissions and try again.");
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      if (name === "NotAllowedError") {
+        setMicError(
+          "Microphone permission was denied. Allow microphone access for this site in your browser settings, then try again.",
+        );
+      } else if (name === "NotFoundError") {
+        setMicError("No microphone was found on this device. Use Upload instead.");
+      } else {
+        setMicError("Couldn't access the microphone. Use Upload instead, or try again.");
+      }
     }
   }, [onSelect, seconds]);
 

@@ -33,3 +33,24 @@ export function extensionForMimeType(mimeType: string): string {
   if (mimeType.includes("ogg")) return "ogg";
   return "audio";
 }
+
+/**
+ * getUserMedia (and often the Clipboard API) is only available in a secure context —
+ * https://, or http://localhost. Over plain http on a LAN IP (e.g. testing from a phone
+ * against a dev machine) these APIs are silently missing, which otherwise looks like a
+ * dead button with no explanation.
+ */
+export function isSecureRecordingContext(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.isSecureContext;
+}
+
+export function isRecordingSupported(): boolean {
+  return (
+    isSecureRecordingContext() &&
+    typeof navigator !== "undefined" &&
+    !!navigator.mediaDevices &&
+    typeof navigator.mediaDevices.getUserMedia === "function" &&
+    typeof MediaRecorder !== "undefined"
+  );
+}

@@ -137,6 +137,9 @@ export default function Home() {
         >
           {isBusy ? "Processing…" : "Process Session"}
         </Button>
+        {!selection && !isBusy && (
+          <p className="text-center text-sm text-white/50 -mt-2">Record or upload audio above to enable this.</p>
+        )}
 
         <ProgressSteps stage={stage} />
 
@@ -156,7 +159,6 @@ export default function Home() {
             message={errorMessage ?? "The document generation step failed."}
             content={rawGenerateText ?? transcript}
             onRetry={handleRetryGenerate}
-            retrying={stage === ("generating" as ProcessStage)}
           />
         )}
       </section>

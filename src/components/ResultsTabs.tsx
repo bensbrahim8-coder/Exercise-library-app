@@ -16,32 +16,64 @@ function download(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Fallback for browsers/contexts where the async Clipboard API is unavailable (e.g. non-secure origins). */
+function legacyCopy(text: string): boolean {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  textarea.remove();
+  return ok;
+}
+
 function CopyDownloadRow({ text, filename }: { text: string; filename: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setStatus("copied");
+      } else if (legacyCopy(text)) {
+        setStatus("copied");
+      } else {
+        setStatus("failed");
+      }
     } catch {
-      // clipboard API unavailable — silently ignore, the text is still visible to select manually
+      setStatus(legacyCopy(text) ? "copied" : "failed");
     }
+    setTimeout(() => setStatus("idle"), 2000);
   };
 
   return (
-    <div className="flex gap-3">
-      <Button type="button" variant="secondary" onClick={handleCopy} className="flex-1">
-        {copied ? "Copied!" : "Copy"}
-      </Button>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={() => download(filename, text)}
-        className="flex-1"
-      >
-        Download .md
-      </Button>
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-3">
+        <Button type="button" variant="secondary" onClick={handleCopy} className="flex-1">
+          {status === "copied" ? "Copied!" : status === "failed" ? "Couldn't copy" : "Copy"}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => download(filename, text)}
+          className="flex-1"
+        >
+          Download .md
+        </Button>
+      </div>
+      {status === "failed" && (
+        <p className="text-red-400 text-sm">
+          Couldn&apos;t copy automatically. Select the text below and copy it manually.
+        </p>
+      )}
     </div>
   );
 }

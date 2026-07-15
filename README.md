@@ -35,6 +35,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Testing on your phone during development
+
+**If you open the dev server from your phone using your computer's IP address (e.g. `http://192.168.1.23:3000`) instead of `localhost`, the page will load but every button will appear dead.** This isn't a bug in the app — Next.js's dev server blocks cross-origin interactivity by default for anyone other than `localhost`, and separately, Recording and Copy specifically require a secure context (`https://` or `localhost`), which a plain `http://` LAN address is not.
+
+To test on your phone before deploying:
+
+1. Add your computer's LAN IP to `allowedDevOrigins` in `next.config.ts` (uncomment the example line and fill in your IP — find it with `ipconfig getifaddr en0` on Mac or `ipconfig` on Windows), **and**
+2. Use a tunnel that gives you `https://`, such as `npx localtunnel --port 3000` or `ngrok http 3000` — otherwise Record and Copy still won't work over plain `http://`.
+
+The simplest path is usually to just deploy to Vercel (below) and test the real `https://` URL on your phone — that's also the actual production setup, so it's the most representative test.
+
 ## Deploying to Vercel
 
 1. Push this repo to GitHub.
