@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-anton: var(--font-anton);
+  --font-oswald: var(--font-oswald);
+  --color-brand-green: #18a35a;
+  --color-brand-green-dim: #128046;
+}
+
+html,
+body {
+  background-color: #000000;
+  color: #ffffff;
+  overscroll-behavior-y: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-anton {
+  font-family: var(--font-anton), sans-serif;
+}
+
+.font-oswald {
+  font-family: var(--font-oswald), sans-serif;
+}
+
+@keyframes pulse-rec {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.animate-pulse-rec {
+  animation: pulse-rec 1.4s ease-in-out infinite;
+}
+
+/* Bigger, more forgiving touch targets on mobile */
+button,
+input[type="file"] + label {
+  touch-action: manipulation;
+}
